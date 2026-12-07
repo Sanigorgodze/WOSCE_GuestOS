@@ -1,0 +1,9 @@
+[
+ {"name":"Margherita Pizza","price":22,"ingredients":"tomato, mozzarella, wheat dough, basil","allergens":"wheat (gluten), milk","notes":"Cross-contact not verified."},
+ {"name":"Garden Salad","price":14,"ingredients":"lettuce, cucumber, tomato, olive oil","allergens":"No listed major allergens; cross-contact not verified."},
+ {"name":"Mushroom Pasta","price":25,"ingredients":"wheat pasta, mushroom, cream, parmesan","allergens":"wheat (gluten), milk"},
+ {"name":"Chocolate Cake","price":12,"ingredients":"chocolate, flour, eggs, butter","allergens":"wheat (gluten), eggs, milk; peanut and cross-contact information not verified."},
+ {"name":"Bruschetta","price":10,"ingredients":"wheat bread, tomato, basil, olive oil","allergens":"wheat (gluten)"},
+ {"name":"Cappuccino","price":8,"ingredients":"espresso, milk","allergens":"milk"},
+ {"name":"Lemonade","price":7,"ingredients":"lemon, water, sugar","allergens":"No listed major allergens; cross-contact not verified."}
+]

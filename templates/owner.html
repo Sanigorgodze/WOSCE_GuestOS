@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block body %}
+
+<!-- Dashboard header -->
+<div class="title-row">
+
+    <div>
+
+        <span class="eyebrow">RESTAURANT OPERATIONS</span>
+
+        <h1>Owner dashboard</h1>
+
+        <p>
+            Demo data ·
+            <span id="live-status" role="status">
+                Live updates every 2 seconds
+            </span>
+        </p>
+
+    </div>
+
+
+    <!-- Owner logout -->
+    <form action="/owner/logout" method="post">
+
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+
+        <button class="secondary">
+            Sign out
+        </button>
+
+    </form>
+
+</div>
+
+
+<!-- Dashboard control panels -->
+<div class="dashboard demo-controls">
+
+    <!-- 1. Guest registration QR code -->
+    <section class="card">
+
+        <h2>Demo QR</h2>
+
+        <img
+            class="qrimg demo-qr"
+            src="/qr.png"
+            alt="Guest QR code"
+        >
+
+        <p>
+            Scan to open guest registration.
+            Use a reachable LAN address or configure PUBLIC_BASE_URL.
+        </p>
+
+        <a class="button secondary" href="/owner">
+            Refresh dashboard
+        </a>
+
+    </section>
+
+
+    <!-- 2. AI marketing campaign -->
+    <section class="card">
+
+        <h2>Marketing campaign</h2>
+
+        <p>
+            Draft an offer, then approve it for opted-in demo guests.
+        </p>
+
+
+        <!-- Marketing campaign form -->
+        <form method="post" action="/owner/action">
+
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+
+
+            <!-- Owner's marketing instruction -->
+            <textarea
+                name="instruction"
+                required
+                maxlength="600"
+                placeholder="Offer 20% off pizza tonight from 17:00 to 19:00"
+            ></textarea>
+
+
+            <!-- Generate campaign using Ollama -->
+            <button
+                name="action"
+                value="draft"
+            >
+                Generate draft
+            </button>
+
+
+            <!-- Create campaign without AI -->
+            <button
+                name="action"
+                value="manual_draft"
+                class="secondary"
+            >
+                Use text as draft
+            </button>
+
+        </form>
+
+    </section>
+
+</div>
+
+
+<!-- Live dashboard content -->
+<div id="owner-live">
+
+    {% include "owner_live.html" %}
+
+</div>
+
+
+<!-- Automatic dashboard updates -->
+<script src="{{ url_for('static', filename='owner.js') }}" defer></script>
+
+{% endblock %}

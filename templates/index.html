@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+
+{% block body %}
+
+<!-- Main welcome section -->
+<section class="hero">
+
+    <!-- Restaurant introduction -->
+    <div class="guest-intro">
+
+        <h1 id="hero-title">
+            Crafted by code<br>
+            Poured with care
+        </h1>
+
+
+    </div>
+
+
+    <!-- Customer registration card -->
+    <div class="card guest-registration">
+
+        <h2>Premium Class Experience</h2>
+
+        <p>Use a fictional nickname and optional fictional birthday. Do not enter real contact details. Demo activity and staff requests are visible to the owner.</p>
+
+
+        <!-- Continue as an existing customer -->
+        {% if customer %}
+
+            <a class="button" href="/chat">
+                Continue as {{ customer.name }}
+            </a>
+
+            <hr>
+
+        {% endif %}
+
+
+        <!-- Registration form -->
+        <form method="post" action="/register">
+
+            <!-- CSRF security token -->
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+
+
+            <!-- Customer name -->
+            <label>
+
+                Nickname
+
+                <input
+                    name="name"
+                    required
+                    maxlength="80"
+                    placeholder="Alex Demo"
+                >
+
+            </label>
+
+
+            <!-- Customer birthday -->
+            <div class="two">
+
+                <label>
+
+                    Month
+
+                    <input
+                        type="number"
+                        name="month"
+                        min="1"
+                        max="12"
+                        placeholder="12"
+                    >
+
+                </label>
+
+
+                <label>
+
+                    Day
+
+                    <input
+                        type="number"
+                        name="day"
+                        min="1"
+                        max="31"
+                        placeholder="15"
+                    >
+
+                </label>
+
+            </div>
+
+
+            <!-- Marketing consent -->
+            <label class="check">
+
+                <input
+                    type="checkbox"
+                    name="consent"
+                    value="yes"
+                >
+
+                Opt in to simulated promotional offers
+
+            </label>
+
+
+            <!-- Submit registration -->
+            <button>
+                Unlock my offer →
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- QR code section -->
+    <section class="guest-qr-section" aria-labelledby="ScanQR">
+
+        <img
+            id="guest-qr"
+            src="/qr.png"
+            alt="QR code for guest app"
+        >
+
+        <div class="guest-qr-copy">
+            <h2 id="ScanQR">Scan QR</h2>
+            <p>Open the demo on your phone. The host must be reachable from your phone.</p>
+        </div>
+
+    </section>
+
+</section>
+
+{% endblock %}

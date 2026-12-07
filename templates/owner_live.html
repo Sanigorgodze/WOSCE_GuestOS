@@ -1,0 +1,349 @@
+<!-- Reusable hidden form fields -->
+{% macro hidden(action, id=None) %}
+
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="action" value="{{ action }}">
+
+    {% if id is not none %}
+
+        <input type="hidden" name="id" value="{{ id }}">
+
+    {% endif %}
+
+{% endmacro %}
+
+
+<!-- Dashboard statistics -->
+<div class="metrics">
+
+    {% for label, value in [
+        ('Guests', data.customers|length),
+        ('Reservations', reservations|length),
+        ('Coupons', data.coupons|length),
+        ('Staff requests', data.requests|length)
+    ] %}
+
+        <div class="card metric">
+
+            <span>{{ label }}</span>
+
+            <strong>{{ value }}</strong>
+
+        </div>
+
+    {% endfor %}
+
+</div>
+
+
+<!-- Main dashboard -->
+<div class="dashboard">
+
+    <!-- 1. Live guest activity -->
+    <section class="card">
+
+        <h2>Live guest activity</h2>
+
+        {% for e in events %}
+
+            <div class="item">
+
+                <b>{{ e.name }}</b> · {{ e.event }}
+
+                <br>
+
+                <small>{{ e.created_at }} UTC</small>
+
+            </div>
+
+        {% else %}
+
+            <p>No guest activity yet.</p>
+
+        {% endfor %}
+
+    </section>
+
+
+    <!-- 2. Pending reservations -->
+    <section class="card">
+
+        <h2>Pending reservations</h2>
+
+        {% for r in pending %}
+
+            <div class="item">
+
+                <b>{{ r.name }}</b> · {{ r.party_size }} guests
+
+                <br>
+
+                {{ r.date }} {{ r.time }} · awaiting confirmation
+
+            </div>
+
+        {% else %}
+
+            <p>No pending requests.</p>
+
+        {% endfor %}
+
+    </section>
+
+
+    <!-- 3. Issued coupons -->
+    <section class="card">
+
+        <h2>Issued coupons</h2>
+
+        {% for r in data.coupons %}
+
+            <div class="item">
+
+                <b>{{ r.kind }}</b> · Guest #{{ r.customer_id }}
+
+                <br>
+
+                {{ r.code }} · Expires {{ r.expires_at }}
+
+            </div>
+
+        {% else %}
+
+            <p>No coupons yet.</p>
+
+        {% endfor %}
+
+    </section>
+
+
+    <!-- 4. Weekly activity report -->
+    <section class="card">
+
+        <h2>Seven-day activity report</h2>
+
+        <p>New guests: {{ report.guests }}<br>Confirmed bookings created: {{ report.bookings }}<br>Birthday messages simulated: {{ report.birthday }}<br>Review requests simulated: {{ report.review }}</p>
+
+        <small>Database summary · not automatically sent</small>
+
+    </section>
+
+
+    <!-- 5. Marketing campaign approvals -->
+    <section class="card">
+
+        <h2>Campaign approvals</h2>
+
+        {% for r in data.campaigns %}
+
+            <div class="item">
+
+                <p>{{ r.body }}</p>
+
+                <small>{{ r.status }}</small>
+
+
+                <!-- Approve campaign if it is still a draft -->
+                {% if r.status == 'draft' %}
+
+                    <form method="post" action="/owner/action">
+
+                        {{ hidden('approve', r.id) }}
+
+                        <button>
+                            Approve simulated send
+                        </button>
+
+                    </form>
+
+                {% endif %}
+
+            </div>
+
+        {% endfor %}
+
+    </section>
+
+
+    <!-- 6. Confirmed reservations -->
+    <section class="card">
+
+        <h2>Reservations</h2>
+
+        {% for r in reservations %}
+
+            <div class="item">
+
+                <b>{{ r.customer_name }}</b> · {{ r.party_size }} guests
+
+                <br>
+
+                {{ r.start_time|replace('T', ' ') }}
+                · Table {{ r.table_id }}
+                · {{ r.status }}
+
+            </div>
+
+        {% else %}
+
+            <p>No bookings yet.</p>
+
+        {% endfor %}
+
+    </section>
+
+
+    <!-- 7. Customer CRM and automated events -->
+    <section class="card">
+
+        <h2>CRM & demo events</h2>
+
+        {% for r in data.customers %}
+
+            <div class="item">
+
+                <!-- Customer information -->
+                <b>{{ r.name }}</b>
+                · #{{ r.id }}
+                · {{ r.total_visits }} visits
+
+                <br>
+
+                <small>
+                    Marketing:
+                    {{ 'opted in' if r.marketing_consent else 'not opted in' }}
+                </small>
+
+
+                <!-- Customer automation controls -->
+                <form
+                    method="post"
+                    action="/owner/action"
+                    class="inline"
+                >
+
+                    {{ hidden('event', r.id) }}
+
+
+                    <!-- Birthday offer -->
+                    <button
+                        name="kind"
+                        value="birthday"
+                        class="secondary"
+                    >
+                        Birthday
+                    </button>
+
+
+                    <!-- Customer retention offer -->
+                    <button
+                        name="kind"
+                        value="inactivity"
+                        class="secondary"
+                    >
+                        30 days away
+                    </button>
+
+
+                    <!-- Record completed visit -->
+                    <button
+                        name="kind"
+                        value="visit"
+                        class="secondary"
+                    >
+                        Visit completed
+                    </button>
+
+                </form>
+
+            </div>
+
+        {% else %}
+
+            <p>No guests yet.</p>
+
+        {% endfor %}
+
+    </section>
+
+
+    <!-- 8. Human-in-the-loop review queue -->
+    <section class="card">
+
+        <h2>Human review queue</h2>
+
+        {% for r in data.requests %}
+
+            <div class="item">
+
+                <b>{{ r.name }} · {{ r.kind }}</b>
+
+                <p>{{ r.detail }}</p>
+
+
+                <!-- AI-generated draft response -->
+                {% if r.draft %}
+
+                    <p>Draft: {{ r.draft }}</p>
+
+                {% endif %}
+
+
+                <!-- Request status -->
+                <small>{{ r.status }}</small>
+
+
+                <!-- Staff approval -->
+                {% if r.status == 'pending' %}
+
+                    <form method="post" action="/owner/action">
+
+                        {{ hidden('staff', r.id) }}
+
+                        <button>
+                            {{ 'Approve simulated reply' if r.draft else 'Mark reviewed' }}
+                        </button>
+
+                    </form>
+
+                {% endif %}
+
+            </div>
+
+        {% else %}
+
+            <p>No staff requests yet.</p>
+
+        {% endfor %}
+
+    </section>
+
+
+    <!-- 9. Customer message log -->
+    <section class="card">
+
+        <h2>Simulated message log</h2>
+
+        {% for r in data.messages %}
+
+            <div class="item">
+
+                <b>{{ r.name }} · {{ r.kind }}</b>
+
+                <p>{{ r.body }}</p>
+
+                <small>
+                    {{ r.delivery }} · {{ r.created_at }}
+                </small>
+
+            </div>
+
+        {% else %}
+
+            <p>No messages yet.</p>
+
+        {% endfor %}
+
+    </section>
+
+</div>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="utf-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>
+        {% block title %}WOSCE GastroAI{% endblock %}
+    </title>
+
+    <!-- Main stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <!-- CSRF security token -->
+    <meta name="csrf-token" content="{{ csrf }}">
+
+</head>
+
+<body>
+
+    <!-- Header and navigation -->
+    <header>
+
+        <a href="/" class="brand">
+            <img
+                src="{{ url_for('static', filename='images/logo.png') }}"
+                alt="WOSCE GastroAI"
+                class="brand-logo"
+            >
+        </a>
+
+        <nav aria-label="Main navigation">
+
+            <a href="/chat">Guest chat</a>
+
+            <a href="/owner">Owner</a>
+
+        </nav>
+
+    </header>
+
+
+    <!-- Main page content -->
+    <main>
+
+        <!-- Offline mode notification -->
+        {% if offline %}
+
+            <div class="notice">
+                Offline test mode · scripted responses, not AI
+            </div>
+
+        {% endif %}
+
+
+        <!-- Flask notifications -->
+        {% for message in get_flashed_messages() %}
+
+            <div class="notice">
+                {{ message }}
+            </div>
+
+        {% endfor %}
+
+
+        <!-- Individual page content -->
+        {% block body %}
+
+        {% endblock %}
+
+    </main>
+
+
+</body>
+
+</html>

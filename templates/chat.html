@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block body %}
+
+<div class="chatgrid">
+
+    <!-- Customer AI chat -->
+    <section class="card chat">
+
+        <span class="eyebrow">AI CONCIERGE / ENGLISH</span>
+
+        <h1>Hello, {{ customer.name }}.</h1>
+
+
+        <!-- Suggested questions -->
+        <div class="suggestions">
+
+            <button
+                type="button"
+                data-text="Book a table for 4 guests tomorrow at 19:00">
+                Book a table
+            </button>
+
+            <button
+                type="button"
+                data-text="How much is the Margherita pizza?">
+                Menu prices
+            </button>
+
+            <button
+                type="button"
+                data-text="Does chocolate cake contain peanuts?">
+                Allergy question
+            </button>
+
+        </div>
+
+
+        <!-- Chat conversation -->
+        <div id="messages" aria-live="polite">
+
+            <div class="bubble bot">
+                Welcome to WOSCE Café! How can I help you?
+            </div>
+
+        </div>
+
+
+        <!-- Pending reservation confirmation -->
+        <div id="pending"></div>
+
+
+        <!-- Message input -->
+        <form id="chat-form">
+
+            <input
+                id="message"
+                placeholder="Ask GastroAI…"
+                maxlength="1200"
+                autocomplete="off"
+                required
+            >
+
+            <button id="send">
+                Send
+            </button>
+
+        </form>
+
+    </section>
+
+
+    <!-- Customer inbox -->
+    <aside class="card">
+
+        <span class="eyebrow">SIMULATED WHATSAPP</span>
+
+        <h2>Your inbox</h2>
+
+        <p>
+            Offers and demo notifications appear here. No real messages are sent.
+        </p>
+
+        <div id="inbox"></div>
+
+    </aside>
+
+</div>
+
+
+<!-- Customer chat JavaScript -->
+<script src="{{ url_for('static', filename='chat.js') }}" defer></script>
+
+{% endblock %}
